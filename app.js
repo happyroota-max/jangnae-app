@@ -16,7 +16,7 @@ const S = { view: 'home', date: today(), sel: new Set(), files: [], draft: null,
 
 /* ---------- 배경: 축구장과 중앙선 원 안의 엠블럼 ---------- */
 $('#bg').innerHTML = `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">${Array.from({ length: 12 }, (_, i) => `<rect x="-200" y="${i * 70.4}" width="790" height="70.4" fill="${i % 2 ? '#1f6b35' : '#25773d'}"/>`).join('')}
-<g fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5"><rect x="14" y="52" width="362" height="700"/><path d="M14 402H376"/><circle cx="195" cy="402" r="104"/><rect x="85" y="52" width="220" height="105"/><rect x="140" y="52" width="110" height="40"/><path d="M148 157Q195 196 242 157"/><rect x="85" y="647" width="220" height="105"/><rect x="140" y="712" width="110" height="40"/><path d="M148 647Q195 608 242 647"/></g>
+<g fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5"><rect x="14" y="52" width="362" height="700"/><path d="M14 402H376"/><circle id="cc" cx="195" cy="402" r="104"/><rect x="85" y="52" width="220" height="105"/><rect x="140" y="52" width="110" height="40"/><path d="M148 157Q195 196 242 157"/><rect x="85" y="647" width="220" height="105"/><rect x="140" y="712" width="110" height="40"/><path d="M148 647Q195 608 242 647"/></g>
 <image id="em" href="emblem.png" x="127" y="303" width="136" height="189"/></svg>`;
 
 const head = (t, s, input = '') => `<div class="head"><h1>${t}</h1><p>${s}</p>${input}</div>`;
@@ -133,7 +133,7 @@ function render(keep) {
 // 홈: 화면 크기가 달라도 첫 버튼이 중앙선 원(엠블럼) 아래에 오게 한다
 function fit() {
   const g = $('.gap'); if (!g) return;
-  const k = Math.max(innerWidth / 390, innerHeight / 844), bottom = innerHeight / 2 + 88 * k;
+  const bottom = $("#cc").getBoundingClientRect().bottom - 18;
   g.style.minHeight = '0';
   g.style.height = Math.max(0, bottom - g.getBoundingClientRect().top - scrollY) + 'px';
 }

@@ -43,3 +43,6 @@ u{text-decoration:none;border:1px solid #ffffff80;border-radius:10px;padding:5px
 #tabs{background:transparent;border:0;padding:0 12px env(safe-area-inset-bottom);max-width:480px;margin:0 auto}
 #tabs button{background:#0a0a0a;padding:14px 0}
 #tabs button:first-child{border-radius:16px 0 0 16px}#tabs button:last-child{border-radius:0 16px 16px 0}
+/* 아이폰이 상단에 배경색을 덧입히므로 바탕색은 검정, 잔디는 화면 아래까지 넉넉히 채운다 */
+html,body{background:#000}
+#bg{bottom:-24px}
