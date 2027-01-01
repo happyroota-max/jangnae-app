@@ -59,3 +59,5 @@ html,body{background:#1f6b35}
 #tabs button{color:#888}#tabs button.on{color:#e9d57e}
 /* 하단 메뉴는 축구장 아래 선보다 밑에 둔다 */
 #tabs{padding-bottom:max(8px, calc(env(safe-area-inset-bottom) - 14px))}
+/* 홈의 제목과 올해 운동·등록 회원 카드를 조금 위로 */
+#app>.center:first-child{margin-top:-22px}
