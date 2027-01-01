@@ -52,3 +52,10 @@ html,body{background:#1f6b35}
 #tabs button{background:#1f6b35;color:#fff;border-top:1px solid rgba(255,255,255,.4);border-bottom:1px solid rgba(255,255,255,.4)}
 #tabs button.on{color:#e9d57e}
 #tabs button:first-child{border-left:1px solid rgba(255,255,255,.4)}#tabs button:last-child{border-right:1px solid rgba(255,255,255,.4)}
+/* 아이폰 상단의 흐림 영역을 피해 제목과 축구장을 아래로, 하단 메뉴는 검정 */
+#app{padding-top:calc(env(safe-area-inset-top) + 40px)}
+#bg{top:env(safe-area-inset-top)}
+#tabs button,#tabs button:first-child,#tabs button:last-child{background:#0a0a0a;border:0}
+#tabs button{color:#888}#tabs button.on{color:#e9d57e}
+/* 하단 메뉴는 축구장 아래 선보다 밑에 둔다 */
+#tabs{padding-bottom:max(8px, calc(env(safe-area-inset-bottom) - 14px))}

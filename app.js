@@ -15,9 +15,19 @@ const season = () => { const y = Object.keys(DB.att).sort().pop(); return y ? y.
 const S = { view: 'home', date: today(), sel: new Set(), files: [], draft: null, form: null, withHist: false };
 
 /* ---------- 배경: 축구장과 중앙선 원 안의 엠블럼 ---------- */
-$('#bg').innerHTML = `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">${Array.from({ length: 12 }, (_, i) => `<rect x="-200" y="${i * 70.4}" width="790" height="70.4" fill="${i % 2 ? '#1f6b35' : '#25773d'}"/>`).join('')}
-<g fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5"><rect x="14" y="52" width="362" height="700"/><path d="M14 402H376"/><circle id="cc" cx="195" cy="402" r="104"/><rect x="85" y="52" width="220" height="105"/><rect x="140" y="52" width="110" height="40"/><path d="M148 157Q195 196 242 157"/><rect x="85" y="647" width="220" height="105"/><rect x="140" y="712" width="110" height="40"/><path d="M148 647Q195 608 242 647"/></g>
-<image id="em" href="emblem.png" x="127" y="303" width="136" height="189"/></svg>`;
+// 축구장 선은 화면 크기에 맞춰 그린다. 아래 선은 항상 하단 메뉴 위에 온다.
+function draw() {
+  const box = $('#bg').getBoundingClientRect(), W = box.width, H = box.height, k = Math.min(W, 480) / 390, cx = W / 2;
+  const top = 52 * k, bottom = $('#tabs').getBoundingClientRect().top - box.top - 12, h = bottom - top, cy = top + h / 2;
+  const x = 14 * k, pw = 220 * k, ph = Math.min(105 * k, h * .15), gw = 110 * k, gh = ph * .38, arc = ph * .37;
+  const rect = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  $('#bg').innerHTML = `<svg viewBox="0 0 ${W} ${H}">${Array.from({ length: 12 }, (_, i) => `<rect y="${i * H / 12}" width="${W}" height="${H / 12 + 1}" fill="${i % 2 ? '#1f6b35' : '#25773d'}"/>`).join('')}
+<g fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5">${rect(x, top, W - 2 * x, h)}<path d="M${x} ${cy}H${W - x}"/><circle id="cc" cx="${cx}" cy="${cy}" r="${104 * k}"/>
+${rect(cx - pw / 2, top, pw, ph)}${rect(cx - gw / 2, top, gw, gh)}<path d="M${cx - 47 * k} ${top + ph}Q${cx} ${top + ph + arc} ${cx + 47 * k} ${top + ph}"/>
+${rect(cx - pw / 2, bottom - ph, pw, ph)}${rect(cx - gw / 2, bottom - gh, gw, gh)}<path d="M${cx - 47 * k} ${bottom - ph}Q${cx} ${bottom - ph - arc} ${cx + 47 * k} ${bottom - ph}"/></g>
+<image id="em" href="emblem.png" x="${cx - 68 * k}" y="${cy - 99 * k}" width="${136 * k}" height="${189 * k}"/></svg>`;
+  $('#em').style.opacity = S.view === 'home' ? 1 : .38;
+}
 
 const head = (t, s, input = '') => `<div class="head"><h1>${t}</h1><p>${s}</p>${input}</div>`;
 const dateHead = t => head(t, `${dayName(S.date)} 정기 운동 ▾`, `<input type="date" value="${S.date}" data-c="date">`);
@@ -126,18 +136,18 @@ function render(keep) {
   const y = scrollY;
   $('#app').innerHTML = V[S.view]();
   $('#tabs').innerHTML = TABS.map(([v, n, g]) => `<button class="${g.includes(S.view) ? 'on' : ''}" data-a="go" data-v="${v}">${n}</button>`).join('');
-  $('#em').style.opacity = S.view === 'home' ? 1 : .38;
+  draw();
   scrollTo(0, keep ? y : 0);
   fit();
 }
 // 홈: 화면 크기가 달라도 첫 버튼이 중앙선 원(엠블럼) 아래에 오게 한다
 function fit() {
   const g = $('.gap'); if (!g) return;
-  const bottom = $("#cc").getBoundingClientRect().bottom - 18;
+  const bottom = $("#cc").getBoundingClientRect().bottom - 2;
   g.style.minHeight = '0';
   g.style.height = Math.max(0, bottom - g.getBoundingClientRect().top - scrollY) + 'px';
 }
-addEventListener('resize', fit);
+addEventListener('resize', () => { draw(); fit(); });
 const go = v => { if (v === 'check') S.sel = new Set(DB.att[S.date] || []); if (v === 'add') S.sel = new Set(); S.view = v; render(); };
 
 async function share(data, fallback) {
