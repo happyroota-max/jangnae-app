@@ -151,6 +151,8 @@ function fit() {
 
 }
 addEventListener('resize', () => { draw(); fit(); });
+// 아이폰은 실행 직후 화면 높이가 바뀌어도 resize를 알리지 않을 때가 있어 배경 크기를 직접 지켜본다
+new ResizeObserver(() => { draw(); fit(); }).observe($('#bg'));
 const go = v => { if (v === 'check') S.sel = new Set(DB.att[S.date] || []); if (v === 'add') S.sel = new Set(); S.view = v; render(); };
 
 async function share(data, fallback) {
