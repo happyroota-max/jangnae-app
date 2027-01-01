@@ -143,9 +143,10 @@ function render(keep) {
 // 홈: 화면 크기가 달라도 첫 버튼이 중앙선 원(엠블럼) 아래에 오게 한다
 function fit() {
   const g = $('.gap'); if (!g) return;
-  const bottom = $("#cc").getBoundingClientRect().bottom - 2;
-  g.style.minHeight = '0';
-  g.style.height = Math.max(0, bottom - g.getBoundingClientRect().top - scrollY) + 'px';
+  g.style.minHeight = g.style.height = '0';
+  const space = $('#tabs').getBoundingClientRect().top - 12 - $('.grid').getBoundingClientRect().bottom - scrollY;
+  g.style.height = Math.max(0, space) + 'px';   // 세 줄을 하단 메뉴 바로 위까지 내린다
+
 }
 addEventListener('resize', () => { draw(); fit(); });
 const go = v => { if (v === 'check') S.sel = new Set(DB.att[S.date] || []); if (v === 'add') S.sel = new Set(); S.view = v; render(); };
