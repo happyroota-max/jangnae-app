@@ -61,3 +61,6 @@ html,body{background:#1f6b35}
 #tabs{padding-bottom:max(8px, calc(env(safe-area-inset-bottom) - 14px))}
 /* 홈의 제목과 올해 운동·등록 회원 카드를 조금 위로 */
 #app>.center:first-child{margin-top:-22px}
+/* 2027 시즌을 장내FC 오른쪽에 둔다 (카드 위치는 그대로) */
+#app>.center:first-child{display:flex;justify-content:center;align-items:baseline;gap:10px;margin-bottom:21px}
+#app>.center .gold{font-size:17px}
