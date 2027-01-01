@@ -64,3 +64,14 @@ html,body{background:#1f6b35}
 /* 2027 시즌을 장내FC 오른쪽에 둔다 (카드 위치는 그대로) */
 #app>.center:first-child{display:flex;justify-content:center;align-items:baseline;gap:10px;margin-bottom:21px}
 #app>.center .gold{font-size:17px}
+/* 회원 그리드 */
+.gridt{margin:10px -12px 0;overflow:hidden}
+.gr{display:grid;grid-template-columns:46px 74px 126px 1fr;align-items:stretch;border-bottom:1px solid #ffffff40;min-height:44px}
+.gr:last-child{border:0}.gr[hidden]{display:none}
+.gr>*{display:flex;align-items:center;justify-content:center;min-width:0;border:0;border-right:1px solid #ffffff40;font-size:14px}
+.gr>*:last-child{border:0}
+.gr input{width:100%;background:rgba(0,0,0,.25);color:#fff;text-align:center;outline:0;border-radius:0;text-shadow:inherit}
+.gr input:focus{background:#fff;color:#111;text-shadow:none}
+.gr input[data-g=no]{color:#e9d57e;font-weight:800}.gr input[data-g=no]:focus{color:#111}
+.gr button{text-decoration:underline;text-underline-offset:3px}
+.gh{min-height:34px;color:#e9d57e;font-weight:700;background:rgba(0,0,0,.3)}.gr .empty{grid-column:1/-1}

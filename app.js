@@ -85,16 +85,18 @@ const V = {
   },
 
   members: () => `${head('회원 관리', `등록 회원 ${active().length}명`)}${search}
-    ${list(DB.members.slice().sort((a, b) => !!a.left - !!b.left || byNo(a, b)).map(m => `<button class="row" data-a="member" data-v="${m.id}" data-k="${esc(m.name + ' ' + m.no)}"><i>${esc(m.no)}</i><span>${esc(m.name)}</span><small>${m.left ? '탈퇴' : esc(m.pos)} ›</small></button>`), '등록한 회원이 없습니다')}
-    <button class="btn primary" data-a="member" data-v="">＋ 회원 등록</button>`,
+    <div class="note">배번과 연락처는 칸을 눌러 고치면 바로 저장됩니다. 이름을 누르면 수정·삭제합니다.</div>
+    <div class="card gridt"><div class="gr gh"><span>배번</span><span>회원명</span><span>연락처</span><span>생년월일</span></div>
+    ${active().map(m => `<div class="gr" data-k="${esc(m.name + ' ' + m.no)}"><input data-g="no" data-id="${m.id}" value="${esc(m.no)}" inputmode="numeric" aria-label="배번"><button data-a="member" data-v="${m.id}">${esc(m.name)}</button><input data-g="tel" data-id="${m.id}" value="${esc(m.tel)}" type="tel" aria-label="연락처"><span>${esc(m.born)}</span></div>`).join('') || '<div class="gr"><span class="empty">등록한 회원이 없습니다</span></div>'}</div>
+    <button class="btn primary" data-a="member" data-v="">＋ 회원 추가</button>
+    <label class="btn">명단 파일 가져오기<input type="file" accept=".json,application/json" data-c="import" hidden></label>`,
 
   member: () => {
     const f = S.form, field = (l, k, extra = '') => `<label class="card field"><small>${l}</small><input data-f="${k}" value="${esc(f[k])}" ${extra}></label>`;
-    return `${head(f.id ? '회원 수정' : '회원 등록', '회원 정보를 입력한 뒤 저장하세요')}
-    ${field('이름', 'name')}${field('등번호', 'no', 'inputmode="numeric"')}${field('연락처', 'tel', 'type="tel"')}${field('생년', 'born', 'inputmode="numeric"')}
-    <label class="card field"><small>포지션</small><select data-f="pos">${['', 'FW', 'MF', 'DF', 'GK'].map(p => `<option value="${p}" ${p === f.pos ? 'selected' : ''}>${p || '선택'} ▾</option>`).join('')}</select></label>
+    return `${head(f.id ? '회원 수정' : '회원 추가', '회원 정보를 입력한 뒤 저장하세요')}
+    ${field('회원명', 'name')}${field('배번', 'no', 'inputmode="numeric"')}${field('연락처', 'tel', 'type="tel"')}${field('생년월일', 'born', 'inputmode="decimal" placeholder="1975.07.02"')}
     <button class="btn primary" data-a="saveMember">저장</button>
-    ${f.id ? `<button class="btn" data-a="leave">${f.left ? '탈퇴 취소' : '탈퇴 처리 (출석 기록은 보관)'}</button>` : ''}`;
+    ${f.id ? '<button class="btn" data-a="delMember">회원 삭제</button>' : ''}`;
   },
 
   rules: () => {
@@ -183,16 +185,23 @@ const A = {
     } catch (e) { console.error(e); alert('사진을 읽지 못했습니다. 다시 시도해 주세요.'); b.disabled = false; msg('이름표 읽기'); }
   },
   share: () => share({ text: S.share }, () => navigator.clipboard.writeText(S.share).then(() => alert('결과를 복사했습니다'))),
-  member: id => { S.form = { ...(member(id) || { id: '', name: '', no: '', tel: '', born: '', pos: '' }) }; go('member'); },
+  member: id => { S.form = { ...(member(id) || { id: '', name: '', no: '', tel: '', born: '' }) }; go('member'); },
   saveMember() {
     const f = S.form; f.name = f.name.trim(); f.no = String(f.no).trim();
+    if (f.born && !/^\d{4}([.\-]\d{1,2}){0,2}$/.test(f.born.trim())) return alert('생년월일은 1975.07.02 형식으로 입력해 주세요');
     if (!f.name) return alert('이름을 입력해 주세요');
     if (f.no && !/^\d+$/.test(f.no)) return alert('등번호는 숫자로 입력해 주세요');
     if (f.no && active().some(m => m.id !== f.id && m.no === f.no) && !confirm('같은 등번호의 회원이 있습니다. 저장할까요?')) return;
     if (f.id) Object.assign(member(f.id), f); else DB.members.push({ ...f, id: uid() });
     if (save()) go('members');
   },
-  leave() { const m = member(S.form.id); if (!m.left && !confirm(`${m.name} 회원을 탈퇴 처리할까요?`)) return; m.left = !m.left; if (save()) go('members'); },
+  delMember() {
+    const m = member(S.form.id);
+    if (!confirm(`${m.name} 회원을 삭제할까요? 이 회원의 출석 기록도 함께 지워지며 되돌릴 수 없습니다.`)) return;
+    DB.members = DB.members.filter(x => x !== m);
+    for (const d in DB.att) { DB.att[d] = DB.att[d].filter(id => id !== m.id); if (!DB.att[d].length) delete DB.att[d]; }
+    if (save()) go('members');
+  },
   article: id => {
     const a = DB.rules.find(r => r.id === id);
     if (!a && DB.rules.length) return alert('고칠 조항을 눌러 주세요. 새 조항은 조항을 연 화면의 "조항 추가"로 넣습니다.');
@@ -238,12 +247,38 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.g) { editCell(t); return; }
   if (t.dataset.c === 'date' && t.value) { S.date = t.value; go(S.view); }
+  if (t.dataset.c === 'import' && t.files.length) { importMembers(t.files[0]); t.value = ''; return; }
   if (t.dataset.c === 'file' && t.files.length) {
     const more = [...t.files].map(file => ({ file, url: URL.createObjectURL(file) }));
     S.files = [...S.files, ...more].slice(-2); render();
   }
 });
+// 그리드에서 고친 값은 바로 저장한다
+function editCell(t) {
+  const m = member(t.dataset.id), k = t.dataset.g, v = t.value.trim();
+  if (k === 'no' && v && !/^\d+$/.test(v)) { alert('배번은 숫자로 입력해 주세요'); t.value = m.no; return; }
+  if (k === 'no' && v && v !== m.no && active().some(x => x !== m && x.no === v) && !confirm('같은 배번의 회원이 있습니다. 저장할까요?')) { t.value = m.no; return; }
+  m[k] = t.value = v;
+  t.closest('.gr').dataset.k = m.name + ' ' + m.no;
+  save();
+}
+
+// 명단 파일은 휴대폰 안에서만 읽는다. 이름과 배번이 같은 회원은 건너뛴다.
+async function importMembers(file) {
+  let rows;
+  try { rows = JSON.parse(await file.text()).members; if (!Array.isArray(rows)) throw 0; }
+  catch (e) { return alert('명단 파일이 아닙니다'); }
+  const str = v => String(v ?? '').trim();
+  const key = m => str(m.name) + '|' + str(m.no), have = new Set(active().map(key));
+  const add = rows.filter(r => r && str(r.name) && !have.has(key(r))).map(r => ({ name: str(r.name), no: str(r.no), tel: str(r.tel), born: str(r.born) }));
+  add.forEach((m, i) => { m.id = uid() + i; });
+  if (!confirm(`${add.length}명을 추가합니다. 이미 있는 ${rows.length - add.length}명은 건너뜁니다.`)) return;
+  DB.members.push(...add);
+  if (save()) go('members');
+}
+
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 render();
