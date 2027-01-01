@@ -39,3 +39,7 @@ u{text-decoration:none;border:1px solid #ffffff80;border-radius:10px;padding:5px
 .paper{background:#fff;color:#111;text-shadow:none;padding:12px;border-radius:6px;max-height:55vh;overflow:auto}.paper img{width:100%;display:block}
 #tabs{position:fixed;z-index:2;bottom:0;left:0;right:0;background:#0a0a0a;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #e9d57e55}
 #tabs button{padding:18px 0;font-size:14px;color:#888}#tabs .on{color:#e9d57e;font-weight:800}
+#top{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#000;z-index:3}
+#tabs{background:transparent;border:0;padding:0 12px env(safe-area-inset-bottom);max-width:480px;margin:0 auto}
+#tabs button{background:#0a0a0a;padding:14px 0}
+#tabs button:first-child{border-radius:16px 0 0 16px}#tabs button:last-child{border-radius:0 16px 16px 0}
